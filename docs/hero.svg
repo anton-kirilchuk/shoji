@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="700" viewBox="0 0 1600 700" font-family="-apple-system, Helvetica, Arial, sans-serif">
+  <rect width="1600" height="700" fill="#0f1117"/>
+
+  <text x="60" y="54" fill="#8b93a7" font-size="26" font-weight="600">YOUR SCREEN</text>
+  <text x="840" y="54" fill="#8b93a7" font-size="26" font-weight="600">WHAT THEY SEE</text>
+
+  <g>
+    <rect x="60" y="80" width="700" height="470" rx="14" fill="#2a3340"/>
+    <rect x="60" y="80" width="700" height="26" rx="14" fill="#1b2029"/>
+    <rect x="60" y="94" width="700" height="12" fill="#1b2029"/>
+    <circle cx="80" cy="93" r="5" fill="#8b93a7"/>
+    <rect x="690" y="88" width="56" height="10" rx="5" fill="#49536a"/>
+
+    <rect x="95" y="140" width="420" height="300" rx="10" fill="#f3f5f8"/>
+    <rect x="95" y="140" width="420" height="26" rx="10" fill="#dfe4ec"/>
+    <rect x="95" y="156" width="420" height="10" fill="#dfe4ec"/>
+    <circle cx="112" cy="153" r="5" fill="#ff5f57"/><circle cx="128" cy="153" r="5" fill="#febc2e"/><circle cx="144" cy="153" r="5" fill="#28c840"/>
+    <text x="305" y="158" fill="#6b7280" font-size="12" text-anchor="middle">Budget.xlsx</text>
+    <g fill="#c7cdd8">
+      <rect x="115" y="186" width="380" height="14" rx="3"/>
+      <rect x="115" y="212" width="380" height="14" rx="3"/>
+      <rect x="115" y="238" width="380" height="14" rx="3"/>
+      <rect x="115" y="264" width="380" height="14" rx="3"/>
+      <rect x="115" y="290" width="380" height="14" rx="3"/>
+      <rect x="115" y="316" width="380" height="14" rx="3"/>
+      <rect x="115" y="342" width="240" height="14" rx="3"/>
+    </g>
+
+    <rect x="455" y="200" width="280" height="250" rx="10" fill="#15181f" stroke="#e5484d" stroke-width="2.5"/>
+    <rect x="455" y="200" width="280" height="26" rx="10" fill="#1f2530"/>
+    <rect x="455" y="216" width="280" height="10" fill="#1f2530"/>
+    <text x="595" y="218" fill="#9aa4b8" font-size="12" text-anchor="middle">editor.ts</text>
+    <g>
+      <rect x="472" y="246" width="150" height="9" rx="3" fill="#7dd3a0"/>
+      <rect x="472" y="266" width="200" height="9" rx="3" fill="#8fb8f0"/>
+      <rect x="472" y="286" width="120" height="9" rx="3" fill="#d8a0e8"/>
+      <rect x="472" y="306" width="180" height="9" rx="3" fill="#8fb8f0"/>
+      <rect x="472" y="326" width="95" height="9" rx="3" fill="#7dd3a0"/>
+      <rect x="472" y="346" width="165" height="9" rx="3" fill="#c9d1e0"/>
+      <rect x="472" y="366" width="130" height="9" rx="3" fill="#d8a0e8"/>
+      <rect x="472" y="386" width="205" height="9" rx="3" fill="#8fb8f0"/>
+      <rect x="472" y="406" width="110" height="9" rx="3" fill="#7dd3a0"/>
+    </g>
+
+    <rect x="215" y="470" width="390" height="56" rx="16" fill="#1b2029" opacity="0.92"/>
+    <g>
+      <rect x="232" y="482" width="34" height="34" rx="8" fill="#4a90d9"/>
+      <rect x="276" y="482" width="34" height="34" rx="8" fill="#e8734a"/>
+      <rect x="320" y="482" width="34" height="34" rx="8" fill="#5cb85c"/>
+      <rect x="364" y="482" width="34" height="34" rx="8" fill="#15181f" stroke="#e5484d" stroke-width="2.5"/>
+      <rect x="408" y="482" width="34" height="34" rx="8" fill="#8a63d2" stroke="#e5484d" stroke-width="2.5"/>
+      <rect x="452" y="482" width="34" height="34" rx="8" fill="#d9a441"/>
+      <rect x="496" y="482" width="34" height="34" rx="8" fill="#4ab3c4"/>
+      <rect x="553" y="482" width="34" height="34" rx="8" fill="#6b7280"/>
+    </g>
+  </g>
+
+  <g>
+    <path d="M 782 315 L 822 315" stroke="#49536a" stroke-width="3" fill="none"/>
+    <path d="M 818 308 L 830 315 L 818 322 Z" fill="#49536a"/>
+  </g>
+
+  <g>
+    <rect x="840" y="80" width="700" height="470" rx="14" fill="#2a3340"/>
+    <rect x="840" y="80" width="700" height="26" rx="14" fill="#1b2029"/>
+    <rect x="840" y="94" width="700" height="12" fill="#1b2029"/>
+    <circle cx="860" cy="93" r="5" fill="#8b93a7"/>
+    <rect x="1470" y="88" width="56" height="10" rx="5" fill="#49536a"/>
+
+    <rect x="875" y="140" width="420" height="300" rx="10" fill="#f3f5f8"/>
+    <rect x="875" y="140" width="420" height="26" rx="10" fill="#dfe4ec"/>
+    <rect x="875" y="156" width="420" height="10" fill="#dfe4ec"/>
+    <circle cx="892" cy="153" r="5" fill="#ff5f57"/><circle cx="908" cy="153" r="5" fill="#febc2e"/><circle cx="924" cy="153" r="5" fill="#28c840"/>
+    <text x="1085" y="158" fill="#6b7280" font-size="12" text-anchor="middle">Budget.xlsx</text>
+    <g fill="#c7cdd8">
+      <rect x="895" y="186" width="380" height="14" rx="3"/>
+      <rect x="895" y="212" width="380" height="14" rx="3"/>
+      <rect x="895" y="238" width="380" height="14" rx="3"/>
+      <rect x="895" y="264" width="380" height="14" rx="3"/>
+      <rect x="895" y="290" width="380" height="14" rx="3"/>
+      <rect x="895" y="316" width="380" height="14" rx="3"/>
+      <rect x="895" y="342" width="240" height="14" rx="3"/>
+    </g>
+
+    <rect x="1039" y="470" width="302" height="56" rx="16" fill="#1b2029" opacity="0.92"/>
+    <g>
+      <rect x="1056" y="482" width="34" height="34" rx="8" fill="#4a90d9"/>
+      <rect x="1100" y="482" width="34" height="34" rx="8" fill="#e8734a"/>
+      <rect x="1144" y="482" width="34" height="34" rx="8" fill="#5cb85c"/>
+      <rect x="1188" y="482" width="34" height="34" rx="8" fill="#d9a441"/>
+      <rect x="1232" y="482" width="34" height="34" rx="8" fill="#4ab3c4"/>
+      <rect x="1289" y="482" width="34" height="34" rx="8" fill="#6b7280"/>
+    </g>
+  </g>
+
+  <text x="60" y="600" fill="#5d6679" font-size="20">Real desktop: menu bar, wallpaper, Dock, every window.</text>
+  <text x="840" y="600" fill="#5d6679" font-size="20">Same desktop — chosen apps and their Dock icons removed.</text>
+  <text x="60" y="640" fill="#3f4759" font-size="18">Nothing is covered up. The frame is rebuilt without them.</text>
+</svg>
