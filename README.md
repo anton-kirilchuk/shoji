@@ -9,6 +9,8 @@
 Not a blurred overlay. Not a cropped region. A real, complete desktop —
 menu bar, wallpaper, Dock, every window — with the apps you picked simply absent.
 
+[![Download](https://img.shields.io/badge/Download-Shoji.zip-2ea44f?style=for-the-badge)](https://github.com/anton-kirilchuk/shoji/releases/latest)
+
 [![macOS](https://img.shields.io/badge/macOS-14%2B-000?logo=apple)](https://www.apple.com/macos/)
 [![Swift](https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white)](https://swift.org)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -72,25 +74,40 @@ moment and **freezes the shared frame** on the last calm picture until you come 
 
 ## Install
 
-Requires macOS 14 (Sonoma) or later and Xcode command line tools.
+macOS 14 (Sonoma) or later, Apple silicon.
+
+### Download
+
+Grab **[the latest release](https://github.com/anton-kirilchuk/shoji/releases/latest)**,
+unzip, and move `Shoji.app` to Applications.
+
+The first time, **right-click the app → Open** and confirm. macOS asks this once
+because the app is not notarised — it is built by GitHub Actions straight from
+the source in this repo, and the build log is public.
+
+### Or build it yourself
 
 ```bash
 git clone https://github.com/anton-kirilchuk/shoji.git
 cd shoji
-./build.sh
+bash build.sh
 open Shoji.app
 ```
 
-The first launch asks for two permissions:
+Needs Xcode command line tools. The app icon is drawn from code
+(`tools/makeicon.swift`), so there is no binary blob in the repo.
+
+### Permissions
 
 | Permission | What it's for |
 | --- | --- |
-| **Screen Recording** | To capture the desktop. Without it there is no picture at all. |
+| **Screen Recording** | To capture the desktop. Without it there is no picture at all. Restart the app after granting it. |
 | **Accessibility** | Only to read the Dock's icon positions, so their icons can be removed. Optional — turn the Dock feature off in the menu and this is never requested. |
 
-> **Note on signing.** `build.sh` signs the app with your own Apple Development
-> certificate if you have one, so the Screen Recording permission survives rebuilds.
-> With an ad-hoc signature macOS treats every rebuild as a brand-new app and asks again.
+> **Note on signing.** When you build it yourself, `build.sh` signs the app with
+> your own Apple Development certificate if you have one, so the Screen Recording
+> permission survives rebuilds. With an ad-hoc signature macOS treats every
+> rebuild as a brand-new app and asks again.
 
 ## Use
 
