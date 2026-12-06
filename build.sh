@@ -36,17 +36,13 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-swiftc -O \\
-  -target arm64-apple-macosx14.0 \\
-  -framework Cocoa -framework ScreenCaptureKit -framework CoreMedia -framework AVFoundation \\
-  src/*.swift -o "$APP/Contents/MacOS/shoji"
+swiftc -O -target arm64-apple-macosx14.0 -framework Cocoa -framework ScreenCaptureKit -framework CoreMedia -framework AVFoundation src/*.swift -o "$APP/Contents/MacOS/shoji"
 
 # Sign with your own Apple Development certificate when there is one: the code
 # signature stays stable across rebuilds, so the Screen Recording permission is
 # granted once and keeps working. With an ad-hoc signature macOS sees every
 # rebuild as a brand-new app and asks for permission again.
-IDENT=$(security find-identity -v -p codesigning \\
-  | grep -m1 "Apple Development" | sed 's/.*"\\(.*\\)"/\\1/')
+IDENT=$(security find-identity -v -p codesigning | grep -m1 "Apple Development" | sed -E 's/.*"(.*)"/\1/')
 if [ -n "$IDENT" ]; then
   codesign --force --sign "$IDENT" --identifier "$BID" "$APP"
 else
