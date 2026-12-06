@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Shoji.app
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Zip the app
+        run: |
+          ditto -c -k --keepParent --sequesterRsrc Shoji.app Shoji.zip
+          ls -lh Shoji.zip
+
+      - name: Attach to release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: Shoji.zip
+          body: |
+            ## Download and run
+
+            1. Download `Shoji.zip` below and unzip it.
+            2. Move `Shoji.app` to your Applications folder.
+            3. **Right-click the app → Open**, then confirm.
+               macOS asks this once because the app is not notarised —
+               it is built by GitHub Actions from the source in this repo,
+               and the build log is public.
+            4. Grant **Screen Recording** when asked, then restart the app.
+
+            Shoji sends nothing anywhere: no network code, no analytics, no accounts.
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Shoji
+          path: Shoji.zip
