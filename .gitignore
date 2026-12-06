@@ -1,0 +1,4 @@
+Shoji.app/
+.DS_Store
+*.xcuserstate
+build/
