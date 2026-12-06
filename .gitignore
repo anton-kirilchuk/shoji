@@ -1,4 +1,6 @@
 Shoji.app/
+Shoji.zip
+Resources/
+build/
 .DS_Store
 *.xcuserstate
-build/
