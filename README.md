@@ -17,6 +17,8 @@ menu bar, wallpaper, Dock, every window — with the apps you picked simply abse
 
 </div>
 
+<img src="docs/hero.gif" alt="A document disappears from the shared window while staying on screen">
+
 <img src="docs/hero.svg" alt="Your screen vs what they see">
 
 ---
@@ -117,9 +119,8 @@ Needs Xcode command line tools. The app icon is drawn from code
 4. Make the window full screen for a clean, chrome-free picture.
 
 The menu also has a switch for the Dock rebuild, a frame-rate picker (15 / 30 / 60)
-and a live readout of frames per second and internal latency.
-
-> The interface is currently in Russian. Pull requests adding localisation are welcome.
+and a live readout of frames per second and internal latency. Changes take effect
+immediately — the capture stream is rebuilt, which takes about a fifth of a second.
 
 ## How it works
 
