@@ -219,10 +219,13 @@ final class Capture: NSObject, SCStreamOutput, SCStreamDelegate {
     var onStateChange: (() -> Void)?
     var onError: ((String) -> Void)?
 
-    func start(into view: MirrorView) async {
+    /// The hide list is passed in explicitly. Reading UserDefaults again here is
+    /// not safe: a value written from outside the process arrives with a delay,
+    /// so the filter would be rebuilt from a stale list.
+    func start(into view: MirrorView, hidden: Set<String>? = nil) async {
         target = view
         do {
-            let (filter, cfg) = try await buildFilter()
+            let (filter, cfg) = try await buildFilter(hidden ?? Store.shared.hidden)
             let s = SCStream(filter: filter, configuration: cfg, delegate: self)
             try s.addStreamOutput(self, type: .screen, sampleHandlerQueue: queue)
             try await s.startCapture()
@@ -243,26 +246,38 @@ final class Capture: NSObject, SCStreamOutput, SCStreamDelegate {
         await MainActor.run { self.onStateChange?() }
     }
 
-    /// Rebuild the filter on the fly — when the hide list changes.
-    func refilter() async {
-        guard let s = stream else { return }
-        do {
-            let (filter, cfg) = try await buildFilter()
-            try await s.updateContentFilter(filter)
-            try await s.updateConfiguration(cfg)
-        } catch {
-            await MainActor.run { self.onError?(error.localizedDescription) }
+    /// Rebuild the filter when the hide list changes.
+    ///
+    /// `updateContentFilter` alone does NOT drop windows that are already open —
+    /// the stream keeps showing them until it is restarted. So the stream is torn
+    /// down and started again; it takes about a fifth of a second and is the only
+    /// way the change actually takes effect.
+    private var restarting = false
+
+    func refilter(hidden: Set<String>? = nil) async {
+        guard let view = target, !restarting else { return }
+        restarting = true
+        defer { restarting = false }
+
+        if let s = stream {
+            try? s.removeStreamOutput(self, type: .screen)
+            try? await s.stopCapture()
+            stream = nil
+            running = false
+            // let ScreenCaptureKit finish tearing the old session down
+            try? await Task.sleep(nanoseconds: 250_000_000)
         }
+        await start(into: view, hidden: hidden)
     }
 
-    private func buildFilter() async throws -> (SCContentFilter, SCStreamConfiguration) {
+    private func buildFilter(_ wanted: Set<String>) async throws -> (SCContentFilter, SCStreamConfiguration) {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
         guard let display = content.displays.first else {
             throw NSError(domain: "shoji", code: 1,
                           userInfo: [NSLocalizedDescriptionKey: "No display found"])
         }
         let me = Bundle.main.bundleIdentifier ?? "com.limitrovvv.shoji"
-        var toHide = Store.shared.hidden
+        var toHide = wanted
         toHide.insert(me)                       // always hide ourselves, or we get a hall of mirrors
 
         let excluded = content.applications.filter { toHide.contains($0.bundleIdentifier) }
@@ -289,6 +304,10 @@ final class Capture: NSObject, SCStreamOutput, SCStreamDelegate {
 
     // a frame arrived
     func stream(_ stream: SCStream, didOutputSampleBuffer sb: CMSampleBuffer, of type: SCStreamOutputType) {
+        // A stream that was replaced can still deliver a few frames while it shuts
+        // down. Those carry the OLD filter, so they would put hidden windows back
+        // on screen. Anything that is not the current stream is dropped.
+        guard stream === self.stream else { return }
         guard type == .screen, sb.isValid,
               let px = CMSampleBufferGetImageBuffer(sb),
               let surface = CVPixelBufferGetIOSurface(px)?.takeUnretainedValue()
@@ -327,6 +346,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var statusItem: NSStatusItem!
     var apps: [SCRunningApplication] = []
     var state = ""
+    var lastHidden: Set<String> = []
 
     func applicationDidFinishLaunching(_ n: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -351,6 +371,14 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         // Dock geometry: hidden apps' icons leave the frame
         Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+            // The list can also change from outside (defaults write, a script),
+            // and such a change does not raise a notification inside the process,
+            // so it is picked up by comparing here.
+            let now = Store.shared.hidden
+            if let self, now != self.lastHidden {
+                self.lastHidden = now
+                Task { await self.capture.refilter(hidden: now) }
+            }
             DockReader.shared.scan(hiddenBundleIDs: Store.shared.cleanDock ? Store.shared.hidden : [])
             self?.updateTitle()
         }
@@ -386,10 +414,10 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func updateTitle() {
         let n = Store.shared.hidden.count
         let g = DockReader.shared.geometry
-        let dockNote = DockReader.shared.accessGranted ? " · в Доке убрано: \(g.hidden.count)" : " · Док: нет доступа"
-        let freeze = window.view.frozen ? " · кадр замер" : ""
-        let speed = capture.running ? " · \(window.view.fps) кадров/с · задержка \(window.view.lagMs) мс" : ""
-        state = capture.running ? "скрыто программ: \(n)\(dockNote)\(freeze)\(speed)" : "выключена"
+        let dockNote = DockReader.shared.accessGranted ? " · dock icons removed: \(g.hidden.count)" : " · Dock: no access"
+        let freeze = window.view.frozen ? " · frame frozen" : ""
+        let speed = capture.running ? " · \(window.view.fps) fps · \(window.view.lagMs) ms" : ""
+        state = capture.running ? "hidden apps: \(n)\(dockNote)\(freeze)\(speed)" : "off"
         statusItem.button?.title = capture.running ? "Shoji ●" : "Shoji"
         // same line to a file, so the state can be read without opening the menu
         try? state.write(to: URL(fileURLWithPath: NSString(string: "~/Library/Caches/shoji.state").expandingTildeInPath),
@@ -399,13 +427,13 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // Error dialog at most once per launch: don't nag.
     var alertShown = false
     func alert(_ msg: String) {
-        state = "не вижу экран"
+        state = "no screen access"
         guard !alertShown else { return }
         alertShown = true
         let a = NSAlert()
         a.messageText = "Shoji"
-        a.informativeText = msg + "\n\nЕсли это про доступ — дай разрешение на запись экрана в Системных настройках."
-        a.addButton(withTitle: "Ок")
+        a.informativeText = msg + "\n\nIf this is about permissions, allow Screen Recording in System Settings, then restart Shoji."
+        a.addButton(withTitle: "OK")
         a.runModal()
     }
 
@@ -418,22 +446,22 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(info)
         menu.addItem(.separator())
 
-        let toggle = NSMenuItem(title: capture.running ? "Выключить ширму" : "Включить ширму",
+        let toggle = NSMenuItem(title: capture.running ? "Pause Shoji" : "Resume Shoji",
                                 action: #selector(toggleCapture), keyEquivalent: "")
         toggle.target = self
         menu.addItem(toggle)
 
-        let show = NSMenuItem(title: "Показать окно", action: #selector(showWindow), keyEquivalent: "")
+        let show = NSMenuItem(title: "Show Window", action: #selector(showWindow), keyEquivalent: "")
         show.target = self
         menu.addItem(show)
 
-        let dockItem = NSMenuItem(title: "Убирать их из Дока", action: #selector(toggleDock), keyEquivalent: "")
+        let dockItem = NSMenuItem(title: "Remove Their Dock Icons", action: #selector(toggleDock), keyEquivalent: "")
         dockItem.target = self
         dockItem.state = Store.shared.cleanDock ? .on : .off
         menu.addItem(dockItem)
 
         menu.addItem(.separator())
-        let hdr = NSMenuItem(title: "Прятать от зрителей:", action: nil, keyEquivalent: "")
+        let hdr = NSMenuItem(title: "Hide from viewers:", action: nil, keyEquivalent: "")
         hdr.isEnabled = false
         menu.addItem(hdr)
 
@@ -451,17 +479,17 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         let fpsMenu = NSMenu()
         for f in [15, 30, 60] {
-            let i = NSMenuItem(title: "\(f) кадров/с", action: #selector(setFPS(_:)), keyEquivalent: "")
+            let i = NSMenuItem(title: "\(f) fps", action: #selector(setFPS(_:)), keyEquivalent: "")
             i.target = self
             i.tag = f
             i.state = Store.shared.fps == f ? .on : .off
             fpsMenu.addItem(i)
         }
-        let fpsItem = NSMenuItem(title: "Плавность", action: nil, keyEquivalent: "")
+        let fpsItem = NSMenuItem(title: "Frame Rate", action: nil, keyEquivalent: "")
         menu.addItem(fpsItem)
         menu.setSubmenu(fpsMenu, for: fpsItem)
 
-        let quit = NSMenuItem(title: "Выход", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quit = NSMenuItem(title: "Quit Shoji", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(.separator())
         menu.addItem(quit)
 
@@ -494,9 +522,10 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         var h = Store.shared.hidden
         if h.contains(bid) { h.remove(bid) } else { h.insert(bid) }
         Store.shared.hidden = h
+        lastHidden = h
         DockReader.shared.scan(hiddenBundleIDs: Store.shared.cleanDock ? h : [], force: true)
         updateTitle()
-        Task { await capture.refilter() }
+        Task { await capture.refilter(hidden: h) }
     }
 
     @objc func toggleDock() {
